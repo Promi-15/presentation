@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Five Dysfunctions of a Team</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #141726;
+    font-family: 'Segoe UI', Calibri, Arial, sans-serif;
+    color: #1A1F36;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+  .stage {
+    position: relative;
+    width: min(94vw, calc(86vh * 16 / 9));
+    aspect-ratio: 16 / 9;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+    background: linear-gradient(135deg, #e7e9fb 0%, #f5f2ff 45%, #e2e8ff 100%);
+  }
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 4.5% 5% 4.5% 5%;
+    background-size: cover;
+    background-position: center;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(48px) scale(0.985);
+    transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+  }
+  .slide.prev-out {
+    transform: translateX(-48px) scale(0.985);
+  }
+  .slide.active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(0) scale(1);
+    z-index: 2;
+  }
+  .slide.bg-title { background-image: url('bg_1_image217.png'); }
+  .slide.bg-closing { background-image: url('bg_12_image2523.png'); }
+  .slide.bg-content {
+    background: radial-gradient(circle at 12% 18%, rgba(186, 178, 255, 0.42), transparent 46%),
+                radial-gradient(circle at 88% 82%, rgba(162, 196, 255, 0.45), transparent 50%),
+                linear-gradient(135deg, #eef0fc 0%, #f7f4ff 50%, #e8eeff 100%);
+  }
+
+  .footer-top {
+    position: absolute;
+    top: 2.2%;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: clamp(10px, 0.9vw, 13px);
+    letter-spacing: 0.14em;
+    font-weight: 600;
+    color: #44546A;
+    text-transform: uppercase;
+  }
+  .slide-num {
+    position: absolute;
+    bottom: 2.2%;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: clamp(11px, 0.95vw, 14px);
+    font-weight: 600;
+    color: #44546A;
+  }
+
+  .title-center {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 6%;
+  }
+  .title-center h1 {
+    font-size: clamp(28px, 3.8vw, 56px);
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: #1E2547;
+    margin-bottom: 18px;
+  }
+  .title-center p {
+    font-size: clamp(14px, 1.4vw, 21px);
+    color: #2E3659;
+    line-height: 1.55;
+  }
+
+  .slide-header {
+    margin-top: 2.2%;
+    margin-bottom: 2.4%;
+  }
+  .slide-header .kicker {
+    font-size: clamp(11px, 1.0vw, 15px);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: #44546A;
+    margin-bottom: 4px;
+  }
+  .slide-header h2 {
+    font-size: clamp(20px, 2.5vw, 38px);
+    font-weight: 700;
+    color: #1E2547;
+    letter-spacing: 0.01em;
+  }
+
+  .cols-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5%;
+    flex: 1;
+    align-content: start;
+    margin-top: 1%;
+  }
+  .cols-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3.5%;
+    flex: 1;
+    align-content: start;
+    margin-top: 1.5%;
+  }
+  .cols-5 {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 2%;
+    flex: 1;
+    align-content: start;
+    margin-top: 1.5%;
+  }
+  .col-head {
+    font-size: clamp(13px, 1.2vw, 18px);
+    font-weight: 700;
+    color: #1E2547;
+    letter-spacing: 0.04em;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+    border-bottom: 2px solid rgba(30, 37, 71, 0.22);
+  }
+  ul.clean { list-style: none; }
+  ul.clean li {
+    font-size: clamp(13px, 1.25vw, 19px);
+    line-height: 1.5;
+    color: #1A1F36;
+    margin-bottom: 12px;
+  }
+  .big-missing {
+    font-size: clamp(20px, 2.2vw, 32px);
+    font-weight: 700;
+    color: #1E2547;
+    margin-top: 8px;
+  }
+  .col-body {
+    font-size: clamp(13px, 1.25vw, 19px);
+    line-height: 1.5;
+    color: #1A1F36;
+  }
+
+  table.deep-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 0.5%;
+    box-shadow: 0 6px 20px rgba(30, 37, 71, 0.08);
+  }
+  table.deep-table th {
+    background: #1E2547;
+    color: #FFFFFF;
+    font-size: clamp(12px, 1.15vw, 16px);
+    font-weight: 700;
+    text-align: left;
+    padding: 11px 14px;
+    border: 1px solid #1E2547;
+  }
+  table.deep-table td {
+    font-size: clamp(11px, 1.05vw, 14.5px);
+    color: #1A1F36;
+    padding: 10px 14px;
+    border: 1px solid #D2D8E8;
+    line-height: 1.38;
+    vertical-align: top;
+  }
+  table.deep-table tr:nth-child(odd) td { background: #FFFFFF; }
+  table.deep-table tr:nth-child(even) td { background: #EDF0F7; }
+  table.deep-table td:first-child { font-weight: 700; }
+
+  .focus-note {
+    margin-top: 14px;
+    padding: 10px 14px;
+    background: rgba(30, 37, 71, 0.08);
+    border-left: 4px solid #1E2547;
+    font-size: clamp(12px, 1.1vw, 15px);
+    color: #1A1F36;
+  }
+
+  .timeline-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2.5%;
+    flex: 1;
+    align-items: center;
+  }
+  .t-card {
+    background: rgba(255,255,255,0.78);
+    border: 1px solid #D2D8E8;
+    border-top: 4px solid #1E2547;
+    border-radius: 8px;
+    padding: 18px 16px;
+  }
+  .t-card .part {
+    font-size: clamp(12px, 1.05vw, 15px);
+    font-weight: 700;
+    color: #44546A;
+    margin-bottom: 8px;
+  }
+  .t-card h3 {
+    font-size: clamp(15px, 1.4vw, 21px);
+    color: #1E2547;
+    margin-bottom: 8px;
+  }
+  .t-card p {
+    font-size: clamp(12px, 1.1vw, 16px);
+    color: #1A1F36;
+    line-height: 1.45;
+  }
+
+  .closing-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+  }
+  .closing-wrap video {
+    width: 82%;
+    max-height: 68%;
+    border-radius: 10px;
+    box-shadow: 0 12px 32px rgba(30,37,71,0.22);
+    background: #fff;
+  }
+  .closing-sub {
+    text-align: center;
+    font-size: clamp(13px, 1.3vw, 20px);
+    color: #1E2547;
+    line-height: 1.5;
+  }
+  .hamster-stage {
+    position: relative;
+    width: 78%;
+    height: 74%;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 14px 36px rgba(30,37,71,0.22);
+    background: #fff;
+  }
+  .hamster-stage img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .hamster-stage img.h1 {
+    animation: hamsterSwap 3.2s ease-in-out infinite, hamsterBob 3.2s ease-in-out infinite;
+  }
+  .hamster-stage img.h2 {
+    opacity: 0;
+    animation: hamsterSwap2 3.2s ease-in-out infinite, hamsterBob 3.2s ease-in-out infinite;
+  }
+  @keyframes hamsterSwap {
+    0%, 42% { opacity: 1; }
+    50%, 92% { opacity: 0; }
+    100% { opacity: 1; }
+  }
+  @keyframes hamsterSwap2 {
+    0%, 42% { opacity: 0; }
+    50%, 92% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+  @keyframes hamsterBob {
+    0%, 100% { transform: scale(1.01) translateY(0px); }
+    50% { transform: scale(1.05) translateY(-6px); }
+  }
+
+  .controls {
+    margin-top: 14px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    color: #E2E8F0;
+    font-size: 14px;
+  }
+  .controls button {
+    background: #1E2547;
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 8px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .controls button:hover { background: #2D3768; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <!-- Slide 1 -->
+  <section class="slide bg-title active">
+    <div class="title-center">
+      <h1>THE FIVE DYSFUNCTIONS OF A TEAM</h1>
+      <p>Why talented teams still fail, and how to fix it.<br><strong>Patrick Lencioni</strong> &middot; Jasmin Mustary Promi | Intern UI/UX and Graphics Designer</p>
+    </div>
+  </section>
+
+  <!-- Slide 2 -->
+  <section class="slide bg-content">
+    <div class="footer-top">THE FIVE DYSFUNCTIONS OF A TEAM</div>
+    <div class="slide-header">
+      <div class="kicker">01 &middot; INTRODUCTION</div>
+      <h2>TALENT ALONE DOES NOT WIN</h2>
+    </div>
+    <div class="cols-2">
+      <div>
+        <div class="col-head">WHAT DECISIONTECH HAD</div>
+        <ul class="clean">
+          <li><strong>Executives:</strong> Deep industry pedigree</li>
+          <li><strong>Capital:</strong> Top-tier Silicon Valley investors</li>
+          <li><strong>Technology:</strong> Superior product architecture</li>
+        </ul>
+      </div>
+      <div>
+        <div class="col-head">WHAT WAS MISSING</div>
+        <div class="big-missing">Cohesive Teamwork</div>
+      </div>
+    </div>
+    <div class="slide-num">2</div>
+  </section>
+
+  <!-- Slide 3 -->
+  <section class="slide bg-content">
+    <div class="footer-top">THE FIVE DYSFUNCTIONS OF A TEAM</div>
+    <div class="slide-header">
+      <div class="kicker">02 &middot; THE MODEL</div>
+      <h2>FIVE DYSFUNCTIONS, ONE PYRAMID</h2>
+    </div>
+    <div class="cols-2">
+      <div>
+        <div class="col-head">THE PYRAMID (TOP TO FOUNDATION)</div>
+        <ul class="clean">
+          <li>5 &middot; Inattention to Results</li>
+          <li>4 &middot; Avoidance of Accountability</li>
+          <li>3 &middot; Lack of Commitment</li>
+          <li>2 &middot; Fear of Conflict</li>
+          <li>1 &middot; Absence of Trust (Foundation)</li>
+        </ul>
+      </div>
+      <div>
+        <div class="col-head">HOW THE MODEL WORKS</div>
+        <ul class="clean">
+          <li><strong>Chain Reaction:</strong> Each dysfunction feeds the next level upward.</li>
+          <li><strong>Simple, Not Easy:</strong> Requires relentless daily behavioral practice.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-num">3</div>
+  </section>
+
+  <!-- Slide 4 -->
+  <section class="slide bg-content">
+    <div class="footer-top">THE FIVE DYSFUNCTIONS OF A TEAM</div>
+    <div class="slide-header">
+      <div class="kicker">02 &middot; THE MODEL &middot; AT A GLANCE</div>
+      <h2>THE FIVE DYSFUNCTIONS AT A GLANCE</h2>
+    </div>
+    <table class="deep-table">
+      <thead>
+        <tr><th>DYSFUNCTION</th><th>WHAT IT MEANS</th><th>WHAT IT LOOKS LIKE AT WORK</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1 &middot; Absence of Trust</td><td>Team members are not comfortable being open about mistakes, weaknesses or doubts.</td><td>Mistakes get hidden, help is not asked for, and people stay guarded.</td></tr>
+        <tr><td>2 &middot; Fear of Conflict</td><td>The team avoids honest, passionate debate to keep the peace.</td><td>Meetings are polite and quiet; the real opinions come out afterwards.</td></tr>
+        <tr><td>3 &middot; Lack of Commitment</td><td>Without real input, people do not truly buy into decisions.</td><td>Decisions stay vague, topics keep returning and work gets delayed.</td></tr>
+        <tr><td>4 &middot; Avoidance of Accountability</td><td>Peers do not call out each other’s missed standards or behavior.</td><td>Deadlines slip unmentioned and only the manager ends up enforcing.</td></tr>
+        <tr><td>5 &middot; Inattention to Results</td><td>People put personal status or their own function ahead of team goals.</td><td>Credit-seeking grows and the shared target loses priority.</td></tr>
+      </tbody>
+    </table>
+    <div class="slide-num">4</div>
+  </section>
+
+  <!-- Slide 5 -->
+  <section class="slide bg-content">
+    <div class="footer-top">THE FIVE DYSFUNCTIONS OF A TEAM</div>
+    <div class="slide-header">
+      <div class="kicker">DYSFUNCTIONS 01 &amp; 02</div>
+      <h2>TRUST &amp; CONFLICT</h2>
+    </div>
+    <div class="cols-2">
+      <div>
+        <div class="col-head">DYSFUNCTION 01 &middot; ABSENCE OF TRUST</div>
+        <ul class="clean">
+          <li><strong>The Symptom:</strong> Guardedness replaces genuine vulnerability.</li>
+          <li><strong>The Cost:</strong> Wasted energy managing behavior, dreaded meetings and low morale.</li>
+          <li><strong>The Remedy:</strong> Personal histories and 360-degree feedback.</li>
+          <li><strong>Leader’s Role:</strong> Demonstrate vulnerability first, without fear.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="col-head">DYSFUNCTION 02 &middot; FEAR OF CONFLICT</div>
+        <ul class="clean">
+          <li><strong>Mining:</strong> Surface buried disagreements.</li>
+          <li><strong>Permission:</strong> Validate heated ideological debate.</li>
+          <li><strong>Focus:</strong> Attack ideas, never people.</li>
+          <li><strong>Leader’s Role:</strong> Show restraint and let the debate play out.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-num">5</div>
+  </section>
+
+  <!-- Slide 6 -->
+  <section class="slide bg-content">
+    <div class="footer-top">THE FIVE DYSFUNCTIONS OF A TEAM</div>
+    <div class="slide-header">
+      <div class="kicker">DYSFUNCTION 03</div>
+      <h2>LACK OF COMMITMENT</h2>
+    </div>
+    <div class="cols-2">
+      <div>
+        <div class="col-head">DYSFUNCTIONAL TRAP &middot; PARALYSIS BY CONSENSUS</div>
+        <ul class="clean">
+          <li><strong>Ambiguity:</strong> Vague directions breed hesitation</li>
+          <li><strong>Delay:</strong> Waiting for complete certainty</li>
+          <li><strong>Second-Guessing:</strong> Revisiting settled decisions</li>
+        </ul>
+      </div>
+      <div>
+        <div class="col-head">COHESIVE SOLUTION &middot; CLARITY &amp; BUY-IN</div>
+        <ul class="clean">
+          <li><strong>Alignment:</strong> Cascading messages post-meeting</li>
+          <li><strong>Deadlines:</strong> Clear milestone commitments</li>
+          <li><strong>Leader:</strong> Push closure over consensus</li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-num">6</div>
+  </section>
+
+  <!-- Slide 7 -->
+  <section class="slide bg-content">
+    <div class="footer-top">THE FIVE DYSFUNCTIONS OF A TEAM</div>
+    <div class="slide-header">
+      <div class="kicker">DYSFUNCTIONS 04 &amp; 05</div>
+      <h2>ACCOUNTABILITY &amp; RESULTS</h2>
+    </div>
+    <div class="cols-2">
+      <div>
+        <div class="col-head">DYSFUNCTION 04 &middot; AVOIDANCE OF ACCOUNTABILITY</div>
+        <ul class="clean">
+          <li><strong>Publish Standards:</strong> Make goals and behaviors visible.</li>
+          <li><strong>Progress Reviews:</strong> Run simple, regular peer check-ins.</li>
+          <li><strong>Team Rewards:</strong> Shift incentives from ego to group.</li>
+          <li><strong>Leader’s Role:</strong> Let peers serve as the first line of defense; step in only as final arbiter.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="col-head">DYSFUNCTION 05 &middot; INATTENTION TO RESULTS</div>
+        <ul class="clean">
+          <li><strong>Public Scoreboards:</strong> Declare shared targets openly.</li>
+          <li><strong>Outcome Rewards:</strong> Tie bonuses strictly to collective wins.</li>
+          <li><strong>True Success:</strong> Measured by what the team achieves.</li>
+          <li><strong>Leader’s Example:</strong> Value collective results above individual prestige.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-num">7</div>
+  </section>
+
+  <!-- Slide 8 -->
+  <section class="slide bg-content">
+    <div class="footer-top">THE FIVE DYSFUNCTIONS OF A TEAM</div>
+    <div class="slide-header">
+      <div class="kicker">04 &middot; WARNING SIGNS</div>
+      <h2>SIGNS OF A DYSFUNCTIONAL TEAM</h2>
+    </div>
+    <div class="cols-5">
+      <div><div class="col-head">1 &middot; TRUST</div><div class="col-body">Members hide mistakes and rarely ask for help</div></div>
+      <div><div class="col-head">2 &middot; CONFLICT</div><div class="col-body">Meetings stay quiet while real talk happens after</div></div>
+      <div><div class="col-head">3 &middot; COMMITMENT</div><div class="col-body">Decisions stay vague and topics keep returning</div></div>
+      <div><div class="col-head">4 &middot; ACCOUNTABILITY</div><div class="col-body">Missed deadlines go unmentioned between teammates</div></div>
+      <div><div class="col-head">5 &middot; RESULTS</div><div class="col-body">Personal credit outranks shared team outcomes</div></div>
+    </div>
+    <div class="slide-num">8</div>
+  </section>
+
+  <!-- Slide 9 -->
+  <section class="slide bg-content">
+    <div class="footer-top">THE FIVE DYSFUNCTIONS OF A TEAM</div>
+    <div class="slide-header">
+      <div class="kicker">04 &middot; OUR OFFICE CHECK</div>
+      <h2>WHERE OUR OFFICE STANDS</h2>
+    </div>
+    <table class="deep-table">
+      <thead>
+        <tr><th>DYSFUNCTION</th><th>OUR STATUS</th><th>WHAT WE SEE</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1 &middot; Absence of Trust</td><td>&check; Strong</td><td>People usually admit mistakes and ask for help openly.</td></tr>
+        <tr><td>2 &middot; Fear of Conflict</td><td>! Needs attention</td><td>Meetings are often quiet; disagreements are rarely voiced openly.</td></tr>
+        <tr><td>3 &middot; Lack of Commitment</td><td>&check; Strong</td><td>Decisions are usually understood and supported by everyone.</td></tr>
+        <tr><td>4 &middot; Avoidance of Accountability</td><td>&check; Strong</td><td>Peers usually speak up directly when standards slip.</td></tr>
+        <tr><td>5 &middot; Inattention to Results</td><td>&check; Strong</td><td>People usually focus on shared team targets.</td></tr>
+      </tbody>
+    </table>
+    <div class="focus-note"><strong>FOCUS AREA: FEAR OF CONFLICT</strong> &mdash; Next step: before closing each meeting, ask every person for one honest concern or disagreement.</div>
+    <div class="slide-num">9</div>
+  </section>
+
+  <!-- Slide 10 -->
+  <section class="slide bg-content">
+    <div class="footer-top">THE FIVE DYSFUNCTIONS OF A TEAM</div>
+    <div class="slide-header">
+      <div class="kicker">05 &middot; THE FABLE</div>
+      <h2>KATHRYN PETERSEN’S TURNAROUND</h2>
+    </div>
+    <div class="timeline-grid">
+      <div class="t-card"><div class="part">PART 01</div><h3>Underachievement</h3><p>Kathryn observes quietly for two weeks.</p></div>
+      <div class="t-card"><div class="part">PART 02</div><h3>Lighting the Fire</h3><p>Napa off-sites surface hidden conflict.</p></div>
+      <div class="t-card"><div class="part">PART 03</div><h3>Heavy Lifting</h3><p>Ending tolerance for toxic behavior.</p></div>
+      <div class="t-card"><div class="part">PART 04</div><h3>Market Traction</h3><p>Revenue goals met in 3 quarters.</p></div>
+    </div>
+    <div class="slide-num">10</div>
+  </section>
+
+  <!-- Slide 11 -->
+  <section class="slide bg-content">
+    <div class="footer-top">THE FIVE DYSFUNCTIONS OF A TEAM</div>
+    <div class="slide-header">
+      <div class="kicker">06 &middot; KEY TAKEAWAYS</div>
+      <h2>BUILD COHESION. DRIVE RESULTS.</h2>
+    </div>
+    <div class="cols-3">
+      <div><div class="col-head">01 &middot; BEHAVIOR OVER TALENT</div><div class="col-body">Cohesive habits outperform raw individual brilliance.</div></div>
+      <div><div class="col-head">02 &middot; TRUST COMES FIRST</div><div class="col-body">Vulnerability unlocks debate, commitment, and results.</div></div>
+      <div><div class="col-head">03 &middot; PRACTICE DAILY</div><div class="col-body">Disciplined rituals save time and drive execution.</div></div>
+    </div>
+    <div class="slide-num">11</div>
+  </section>
+
+  <!-- Slide 12 -->
+  <section class="slide bg-closing">
+    <div class="closing-wrap">
+      <video id="closingVideo" src="edited2.mp4" autoplay muted loop controls playsinline preload="auto"></video>
+      <div class="closing-sub">
+        <strong>The Five Dysfunctions of a Team &middot; Patrick Lencioni</strong><br>
+        Jasmin Mustary Promi | Intern UI/UX and Graphics Designer
+      </div>
+    </div>
+    <div class="slide-num">12</div>
+  </section>
+
+  <!-- Slide 13 -->
+  <section class="slide bg-closing">
+    <div class="closing-wrap">
+      <div class="hamster-stage">
+        <img class="h1" src="slide13_hamster1.png" alt="Thank you" />
+        <img class="h2" src="slide13_hamster2.jpg" alt="Thank you" />
+      </div>
+      <div class="closing-sub">
+        <strong>Thank You!</strong> &middot; Jasmin Mustary Promi
+      </div>
+    </div>
+    <div class="slide-num">13</div>
+  </section>
+</div>
+
+<div class="controls">
+  <button id="prev">&larr; Previous</button>
+  <span id="counter">1 / 13</span>
+  <button id="next">Next &rarr;</button>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const counter = document.getElementById('counter');
+  const closingVideo = document.getElementById('closingVideo');
+  let cur = 0;
+
+  function show(i) {
+    const nextIdx = Math.max(0, Math.min(slides.length - 1, i));
+    if (nextIdx === cur && slides[cur].classList.contains('active')) return;
+    const prevIdx = cur;
+    cur = nextIdx;
+
+    slides.forEach((s, idx) => {
+      s.classList.remove('active', 'prev-out');
+      if (idx === cur) {
+        s.classList.add('active');
+      } else if (idx < cur) {
+        s.classList.add('prev-out');
+      }
+    });
+
+    counter.textContent = `${cur + 1} / ${slides.length}`;
+
+    if (closingVideo) {
+      if (cur === 11) {
+        closingVideo.currentTime = 0;
+        closingVideo.play().catch(() => {});
+      } else if (prevIdx === 11) {
+        closingVideo.pause();
+      }
+    }
+  }
+  document.getElementById('prev').onclick = () => show(cur - 1);
+  document.getElementById('next').onclick = () => show(cur + 1);
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') show(cur + 1);
+    if (e.key === 'ArrowLeft') show(cur - 1);
+  });
+</script>
+</body>
+</html>
