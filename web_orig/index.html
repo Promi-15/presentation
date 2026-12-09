@@ -380,18 +380,28 @@
     <div class="el jakarta f8" style="left:76.7%;top:89.3%;color:#F4A4B4;">The Five Dysfunctions of a Team</div>
   </section>
 
-  <!-- SLIDE 8: Closing (Questions? / The End) -->
+  <!-- SLIDE 11: Closing (Questions? / The End) -->
   <section class="slide bg-maroon">
     <div class="el jakarta f8" style="left:86.5%;top:7.3%;color:#F8CCD5;font-weight:700;">Patrick Lencioni</div>
     <video id="closingVideo" class="el" src="edited2.mp4" autoplay muted loop controls playsinline preload="auto"
            style="left:14%;top:18.7%;width:72%;height:59.8%;border-radius:10px;background:#fff;object-fit:contain;"></video>
+    <audio id="funnyMusic" src="funny_music.wav" loop preload="auto"></audio>
+    <button id="musicToggle" class="el jakarta f9"
+            style="left:43%;top:80.5%;width:14%;padding:0.55% 0;border-radius:20px;border:1px solid #F8CCD5;background:#631325;color:#FDF8F9;font-weight:700;cursor:pointer;">
+      &#128266; Music: On
+    </button>
     <div class="el" style="left:5.3%;top:87.0%;width:89.4%;height:0.25%;background:#F8CCD5;"></div>
   </section>
 
-  <!-- SLIDE 9: Final Video -->
+  <!-- SLIDE 12: Final Video -->
   <section class="slide bg-white">
     <video id="slide9Video" src="slide9.mp4" autoplay muted loop controls playsinline preload="auto"
-           style="width:100%;height:100%;object-fit:contain;background:#fff;"></video>
+           style="width:100%;height:88%;object-fit:contain;background:#fff;"></video>
+    <audio id="lastFunnyMusic" src="last_funny_music.wav" loop preload="auto"></audio>
+    <button id="lastMusicToggle" class="el jakarta f9"
+            style="left:43%;top:90.0%;width:14%;padding:0.55% 0;border-radius:20px;border:1px solid #9E203A;background:#420C18;color:#FDF8F9;font-weight:700;cursor:pointer;">
+      &#128266; Music: On
+    </button>
   </section>
 
 </div>
@@ -406,8 +416,57 @@
   const slides = Array.from(document.querySelectorAll('.slide'));
   const counter = document.getElementById('counter');
   const closingVideo = document.getElementById('closingVideo');
+  const funnyMusic = document.getElementById('funnyMusic');
+  const musicToggle = document.getElementById('musicToggle');
   const slide9Video = document.getElementById('slide9Video');
+  const lastFunnyMusic = document.getElementById('lastFunnyMusic');
+  const lastMusicToggle = document.getElementById('lastMusicToggle');
   let cur = 0;
+  let musicEnabled = true;
+  let lastMusicEnabled = true;
+
+  function syncFunnyMusic(playNow) {
+    if (!funnyMusic) return;
+    if (playNow && musicEnabled) {
+      funnyMusic.volume = 0.75;
+      funnyMusic.play().catch(() => {});
+    } else {
+      funnyMusic.pause();
+    }
+  }
+
+  function syncLastFunnyMusic(playNow) {
+    if (!lastFunnyMusic) return;
+    if (playNow && lastMusicEnabled) {
+      lastFunnyMusic.volume = 0.75;
+      lastFunnyMusic.play().catch(() => {});
+    } else {
+      lastFunnyMusic.pause();
+    }
+  }
+
+  if (musicToggle) {
+    musicToggle.onclick = () => {
+      musicEnabled = !musicEnabled;
+      musicToggle.innerHTML = musicEnabled ? '&#128266; Music: On' : '&#128263; Music: Off';
+      syncFunnyMusic(cur === 10 && !closingVideo.paused);
+    };
+  }
+  if (lastMusicToggle) {
+    lastMusicToggle.onclick = () => {
+      lastMusicEnabled = !lastMusicEnabled;
+      lastMusicToggle.innerHTML = lastMusicEnabled ? '&#128266; Music: On' : '&#128263; Music: Off';
+      syncLastFunnyMusic(cur === 11 && !slide9Video.paused);
+    };
+  }
+  if (closingVideo) {
+    closingVideo.addEventListener('play', () => { if (cur === 10) syncFunnyMusic(true); });
+    closingVideo.addEventListener('pause', () => syncFunnyMusic(false));
+  }
+  if (slide9Video) {
+    slide9Video.addEventListener('play', () => { if (cur === 11) syncLastFunnyMusic(true); });
+    slide9Video.addEventListener('pause', () => syncLastFunnyMusic(false));
+  }
 
   function show(i) {
     const nextIdx = Math.max(0, Math.min(slides.length - 1, i));
@@ -426,16 +485,22 @@
       if (cur === 10) {
         closingVideo.currentTime = 0;
         closingVideo.play().catch(() => {});
+        if (funnyMusic) funnyMusic.currentTime = 0;
+        syncFunnyMusic(true);
       } else if (prevIdx === 10) {
         closingVideo.pause();
+        syncFunnyMusic(false);
       }
     }
     if (slide9Video) {
       if (cur === 11) {
         slide9Video.currentTime = 0;
         slide9Video.play().catch(() => {});
+        if (lastFunnyMusic) lastFunnyMusic.currentTime = 0;
+        syncLastFunnyMusic(true);
       } else if (prevIdx === 11) {
         slide9Video.pause();
+        syncLastFunnyMusic(false);
       }
     }
   }
